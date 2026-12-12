@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CampusBite – order campus food between classes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F5FA;--surf:#fff;--ink:#16213E;--mute:#5B6784;--line:#DCE2EE;--ac:#2B3A8F;--acink:#fff;--hl:#FFC83D;--veg:#1E8E4E;--non:#C0392B;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0F1426;--surf:#182038;--ink:#EEF1FA;--mute:#9AA5C4;--line:#2A3555;--ac:#8EA2FF;--acink:#0F1426}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0F1426;--surf:#182038;--ink:#EEF1FA;--mute:#9AA5C4;--line:#2A3555;--ac:#8EA2FF;--acink:#0F1426}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:'Bricolage Grotesque',Figtree,system-ui,sans-serif;margin:0;letter-spacing:-.02em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;gap:12px;align-items:center;padding:12px 18px}
+.brand{font:800 22px 'Bricolage Grotesque',sans-serif;background:none;border:0;padding:0;white-space:nowrap}
+.brand span{background:var(--hl);color:#16213E;padding:0 6px;border-radius:6px;margin-left:2px}
+.search{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--surf);color:var(--ink);border-radius:12px;padding:10px 14px;font:inherit}
+.cartbtn{background:var(--ac);color:var(--acink);border:0;border-radius:12px;padding:10px 14px;font-weight:600;white-space:nowrap}
+.hero{padding:30px 0 12px}
+.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.05;font-weight:800;max-width:15ch}
+.hero p{color:var(--mute);margin:10px 0 18px;max-width:46ch}
+.slots{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.slot{flex:0 0 auto;min-width:96px;text-align:left;background:var(--surf);border:1.5px solid var(--line);border-left:6px solid var(--hl);border-radius:10px;padding:8px 12px}
+.slot b{display:block;font:700 18px 'Bricolage Grotesque',sans-serif}
+.slot small{color:var(--mute)}
+.slot[aria-pressed=true]{background:var(--ac);color:var(--acink);border-color:var(--ac);border-left-color:var(--hl)}
+.slot[aria-pressed=true] small{color:inherit;opacity:.85}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.chip{border:1.5px solid var(--line);background:var(--surf);border-radius:99px;padding:6px 14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;padding-bottom:40px}
+.card{display:block;width:100%;text-align:left;background:var(--surf);border:1px solid var(--line);border-radius:16px;overflow:hidden;padding:0}
+.card:hover{border-color:var(--ac)}
+.tile{height:110px;display:grid;place-items:center;font-size:54px}
+.cb{padding:12px 14px 14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rate{background:var(--veg);color:#fff;border-radius:8px;padding:1px 8px;font-weight:600;font-size:14px}
+.mute{color:var(--mute);font-size:14px}
+.closed{opacity:.55}
+.back{background:none;border:0;color:var(--ac);font-weight:600;padding:16px 0 4px}
+.ohead{display:flex;gap:16px;align-items:center;padding:6px 0 18px}
+.ohead .tile{width:90px;height:90px;border-radius:18px;font-size:46px}
+.ohead h2{font-size:30px}
+.dish{display:flex;gap:14px;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.dot{display:inline-block;width:14px;height:14px;border:2px solid var(--veg);border-radius:3px;position:relative;vertical-align:-2px;margin-right:6px}
+.dot::after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--veg)}
+.dot.n{border-color:var(--non)}.dot.n::after{background:var(--non)}
+.add{background:var(--surf);color:var(--ac);border:1.5px solid var(--ac);border-radius:10px;padding:6px 20px;font-weight:700}
+.step{display:inline-flex;align-items:center;background:var(--ac);color:var(--acink);border-radius:10px}
+.step button{background:none;border:0;color:inherit;width:34px;height:34px;font-size:20px}
+.step span{min-width:20px;text-align:center;font-weight:700}
+.emoji{font-size:30px}
+.scrim{position:fixed;inset:0;background:rgba(10,14,30,.55);z-index:10;display:none}
+.scrim.on{display:block}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(420px,100%);background:var(--surf);z-index:11;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));overflow-y:auto;transform:translateX(100%);transition:transform .25s}
+.drawer.on{transform:none}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.total{font:700 20px 'Bricolage Grotesque',sans-serif}
+.cta{width:100%;background:var(--hl);color:#16213E;border:0;border-radius:12px;padding:14px;font-weight:700;font-size:17px;margin-top:14px}
+.out{opacity:.5}.soldout{color:var(--non);font-weight:700}
+.erow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.erow input[type=number]{width:84px;padding:6px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.chk{display:inline-flex;gap:6px;align-items:center}
+select{width:100%;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;margin-top:6px}
+.token{font:800 64px 'Bricolage Grotesque',sans-serif;background:var(--hl);color:#16213E;border-radius:16px;text-align:center;padding:12px;margin:16px 0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;display:none}
+.toast.on{display:block}
+.sed{display:grid;gap:8px;margin:0 0 8px}.sedr{display:flex;gap:8px}.sedr input{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--surf);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit}.sedr input:first-child{flex:0 0 96px;font-weight:700}
+.pic{display:flex;flex-direction:column;align-items:center;gap:4px;width:92px;flex:0 0 92px}.pic img{width:92px;height:80px;border-radius:12px;object-fit:cover}.pic .emoji{display:grid;place-items:center;background:var(--bg);width:92px;height:80px;border-radius:12px}
+.phb{position:relative;font-size:13px;color:var(--ac);background:none;border:0;padding:0;font-weight:600;text-decoration:underline}.phb:focus-within{outline:3px solid var(--hl)}.vh{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.fw{display:flex;gap:6px;align-items:center;width:100%}.fw input{flex:1;min-width:0;padding:6px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.lf{display:block;width:100%;padding:11px 12px;margin:4px 0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surf);color:var(--ink);font:inherit}
+.who{display:flex;align-items:center;gap:6px;white-space:nowrap;margin-left:auto}
+@media (max-width:600px){.who .mute{display:none}.bar{flex-wrap:wrap}.search{order:9;flex-basis:100%}.cartbtn{order:1}}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+.bc{display:block;width:100%;max-width:340px;margin:12px auto 0;border-radius:8px}
+.order{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;overflow-wrap:anywhere}.order.new{border:2px solid var(--hl)}
+.say{font-weight:700;margin:8px 0}.track{display:flex;gap:4px;list-style:none;padding:0;margin:0 0 10px}.track li{flex:1;border-top:6px solid var(--line);font-size:11px;color:var(--mute);padding-top:4px;min-width:0}.track li.done{border-color:var(--veg);color:var(--ink);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.stat{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:12px}.stat b{display:block;font:800 26px 'Bricolage Grotesque',sans-serif}.stat span{color:var(--mute);font-size:14px}
+.sed{grid-template-columns:minmax(0,1fr)}
+.sh{font:700 22px 'Bricolage Grotesque',sans-serif;margin:24px 0 10px}.qr{display:block;width:100%;max-width:260px;margin:8px auto;background:#fff;border-radius:10px}a.add{display:inline-block;text-decoration:none}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<button class="brand" data-a="home" aria-label="CampusBite home">Campus<span>Bite</span></button>
+<input class="search" id="q" type="search" placeholder="Search dishes or outlets" aria-label="Search dishes or outlets">
+<span class="who" id="who"></span>
+<button class="cartbtn" data-a="cart" id="cb">Cart (0)</button>
+</div></header>
+<main class="wrap" id="app"></main>
+<div class="scrim" id="scrim" data-a="close"></div>
+<aside class="drawer" id="drawer" aria-label="Your order"></aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* PASTE YOUR FIREBASE VALUES HERE before publishing (see SETUP.txt) */
+const CLOUD={apiKey:'AIzaSyDbyCMntNXDwyYKwW_4Gt_sTcZye8ytLcI',dbURL:'https://campus-bite-ccb87-default-rtdb.asia-southeast1.firebasedatabase.app'};
+const O=[
+{id:'main',n:'Main Canteen',e:'🍛',c:'#FFD9A0',tags:['North Indian','Thali'],r:4.3,w:12,close:'9 pm',m:[['Rajma chawal',90,1,'🍛','Slow-cooked kidney beans, rice, salad'],['Chicken curry meal',140,0,'🍗','Home-style curry, 2 rotis, rice'],['Paneer wrap',80,1,'🌯','Grilled paneer, mint chutney'],['Masala chai',15,1,'☕','Brewed with ginger']]},
+{id:'eng',n:'Engineering Block Café',e:'🥪',c:'#BFE3FF',tags:['Snacks','Sandwiches'],r:4.1,w:8,close:'7 pm',m:[['Veg club sandwich',70,1,'🥪','Three layers, fries on the side'],['Egg roll',60,0,'🌯','Double egg, onion, chilli sauce'],['Loaded fries',80,1,'🍟','Cheese sauce, peri-peri'],['Cold coffee',50,1,'🥤','Thick, with ice cream']]},
+{id:'mess',n:'Hostel Mess Express',e:'🍚',c:'#C9F0D2',tags:['South Indian','Breakfast'],r:3.9,w:15,close:'10 pm',m:[['Masala dosa',60,1,'🥞','Potato filling, sambar, two chutneys'],['Idli sambar (4)',45,1,'🍚','Steamed, served hot'],['Egg fried rice',90,0,'🍳','Wok-tossed with spring onion'],['Filter coffee',20,1,'☕','Strong and sweet']]}];
+let SLOTS=[['ASAP','~10 min'],['12:30','after 12 pm class'],['12:50','lunch break'],['1:30','before 2 pm'],['2:10','afternoon break']],PH={},PR={},AV={},NM={},DS={},ON={},OH={},VG={},DEL={},ADD={};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const pic=(o,i,em)=>{const k=o+':'+i,s=PH[k];return `<div class="pic${ok(o,i)?'':' out'}">${s?`<img src="${s}" alt="${esc(nm(o,i))}">`:`<div class="emoji" aria-hidden="true">${em}</div>`}${S.edit?`<label class="phb">${s?'Change photo':'Add photo'}<input class="vh" type="file" accept="image/*" data-ph="${k}"></label>${s?`<button class="phb" data-a="rmph" data-k="${k}">Remove</button>`:''}`:''}</div>`};
+const tile=o=>{const k=o.m.findIndex((d,i)=>PH[o.id+':'+i]);return k>=0?`<div class="tile" role="img" aria-label="${esc(o.n)} food photo" style="background:url(${PH[o.id+':'+k]}) center/cover"></div>`:`<div class="tile" style="background:${o.c}">${o.e}</div>`};
+const S={v:'home',o:null,q:'',veg:false,tag:'All',slot:0,cart:{},co:null,drawer:false,done:null,tok:46,edit:false,user:null,reg:false,role:'student',f:{},find:''};
+const $=id=>document.getElementById(id),money=n=>'₹'+(Math.round(n*100)%100?n.toFixed(2):Math.round(n));
+const find=(o,i)=>O.find(x=>x.id==o).m[i];
+const price=(o,i)=>PR[o+':'+i]??find(o,i)[1];
+const nm=(o,i)=>NM[o+':'+i]??find(o,i)[0],ds=(o,i)=>DS[o+':'+i]??find(o,i)[4];
+const on=o=>ON[o.id]??o.n,oh=o=>OH[o.id]??o.close,vg=(o,i)=>VG[o+':'+i]??find(o,i)[2],adm=()=>!!(S.user&&S.user.admin);
+const ok=(o,i)=>AV[o+':'+i]!==false;
+const count=()=>Object.values(S.cart).reduce((a,b)=>a+b,0);
+function toast(t){const e=$('toast');e.textContent=t;e.className='toast on';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='toast',2500)}
+function editor(o,i){const k=o+':'+i;return `<div class="erow"><label class="fw">Name <input type="text" maxlength="40" aria-label="Dish name" data-e="nm" data-k="${k}" value="${esc(nm(o,i))}"></label><label class="fw">Description <input type="text" maxlength="90" aria-label="Dish description" data-e="ds" data-k="${k}" value="${esc(ds(o,i))}"></label><label>Price ₹ <input type="number" min="0" step="1" aria-label="Price" data-e="pr" data-k="${k}" value="${price(o,i)}"></label><label class="chk"><input type="checkbox" data-e="av" data-k="${k}" ${ok(o,i)?'checked':''}> Available</label><label class="chk"><input type="checkbox" data-e="vg" data-k="${k}" ${vg(o,i)?'checked':''}> Vegetarian</label><button class="chip" data-a="deldish" data-k="${k}">Delete dish</button></div>`}
+function stepper(o,i){const k=o+':'+i,q=S.cart[k]||0;
+if(!ok(o,i))return '<span class="soldout">Sold out</span>';
+return q?`<div class="step"><button data-a="dec" data-k="${k}" aria-label="Remove one">−</button><span>${q}</span><button data-a="inc" data-k="${k}" aria-label="Add one">+</button></div>`:`<button class="add" data-a="inc" data-k="${k}">Add</button>`}
+function slotEditor(){return `<div class="sed">${SLOTS.map((s,i)=>`<div class="sedr"><input data-sf="0" data-i="${i}" value="${esc(s[0])}" aria-label="Break ${i+1} time" maxlength="12"><input data-sf="1" data-i="${i}" value="${esc(s[1])}" aria-label="Break ${i+1} note" maxlength="28"><button class="chip" data-a="delslot" data-i="${i}" aria-label="Remove break ${i+1}">✕</button></div>`).join('')}<div><button class="chip" data-a="addslot">+ Add break</button></div></div>`}
+function home(){
+const q=S.q.toLowerCase(),tags=['All',...new Set(O.flatMap(o=>o.tags))];
+let list=O.filter(o=>(S.tag=='All'||o.tags.includes(S.tag))&&(!S.veg||o.m.some((d,i)=>!DEL[o.id+':'+i]&&vg(o.id,i)))&&(!q||o.n.toLowerCase().includes(q)||o.tags.join(' ').toLowerCase().includes(q)||o.m.some((d,i)=>nm(o.id,i).toLowerCase().includes(q))));
+return `<section class="hero"><h1>Order before the bell. Collect between classes.</h1><p>Pick the break you’ll be free, order from any campus outlet, and walk straight to the counter when your token is called.</p>
+<div class="row" style="margin-bottom:8px"><b>Pickup time</b>${adm()?`<button class="chip" data-a="edit">${S.edit?'Save break times':'Edit break times'}</button>`:''}</div>${S.edit?slotEditor():`<div class="slots" role="group" aria-label="Pickup time">${SLOTS.map((s,i)=>`<button class="slot" data-a="slot" data-i="${i}" aria-pressed="${S.slot==i}"><b>${esc(s[0])}</b><small>${esc(s[1])}</small></button>`).join('')}</div>`}</section>
+<div class="filters" role="group" aria-label="Filters"><button class="chip" data-a="veg" aria-pressed="${S.veg}">Vegetarian only</button>${tags.map(t=>`<button class="chip" data-a="tag" data-t="${t}" aria-pressed="${S.tag==t}">${t}</button>`).join('')}</div>
+<h2 style="font-size:22px;margin-bottom:12px">${list.length} outlet${list.length==1?'':'s'} on campus</h2>
+<div class="grid">${list.length?list.map(o=>`<button class="card" data-a="open" data-o="${o.id}">${tile(o)}<div class="cb"><div class="row"><h3>${esc(on(o))}</h3><span class="rate">${o.r} ★</span></div><div class="mute">${o.tags.join(', ')}</div><div class="mute">Ready in ~${o.w} min · Open until ${esc(oh(o))}</div></div></button>`).join(''):'<p class="mute">Nothing matches. Clear the search or try another filter.</p>'}</div>`}
+function outlet(){const o=O.find(x=>x.id==S.o),q=S.q.toLowerCase();
+const items=o.m.map((d,i)=>[d,i]).filter(([d,i])=>!DEL[o.id+':'+i]&&(!S.veg||vg(o.id,i))&&(!q||nm(o.id,i).toLowerCase().includes(q)));
+return `<button class="back" data-a="${adm()?'dash':'home'}">‹ ${adm()?'Owner dashboard':'All outlets'}</button><div class="ohead"><div class="tile" style="background:${o.c}">${o.e}</div><div><h2>${esc(on(o))}</h2><div class="mute">${o.tags.join(', ')} · ${o.r} ★ · ~${o.w} min · Open until ${esc(oh(o))}</div>${S.edit?`<div class="erow"><label class="fw">Name <input type="text" maxlength="40" data-e="on" data-k="${o.id}" value="${esc(on(o))}" aria-label="Outlet name"></label><label class="fw">Open until <input type="text" maxlength="12" data-e="oh" data-k="${o.id}" value="${esc(oh(o))}" aria-label="Closing time"></label></div>`:''}</div></div>
+<div class="filters"><button class="chip" data-a="veg" aria-pressed="${S.veg}">Vegetarian only</button>${adm()?`<button class="chip" data-a="edit">${S.edit?'Done editing':'Edit menu'}</button>`:''}${S.edit&&adm()?`<button class="chip" data-a="adddish">Add dish</button>`:''}</div>
+${items.length?items.map(([d,i])=>`<div class="dish">${pic(o.id,i,d[3])}<div style="flex:1"><div><span class="dot ${vg(o.id,i)?'':'n'}" title="${vg(o.id,i)?'Vegetarian':'Non-vegetarian'}"></span><b>${esc(nm(o.id,i))}</b></div><div class="mute">${esc(ds(o.id,i))}</div><div class="${ok(o.id,i)?'':'out'}">${money(price(o.id,i))}</div>${S.edit?editor(o.id,i):''}</div>${S.edit?'':stepper(o.id,i)}</div>`).join(''):'<p class="mute">No dishes match. Turn off the vegetarian filter or clear the search.</p>'}<div style="height:50px"></div>`}
+function drawer(){
+if(S.done){const d=ORDERS.find(o=>o.no==S.done);if(d)return `<div class="row"><h2>Order #${d.no}</h2><button class="chip" data-a="close">Close</button></div>${track(d)}<p class="mute">Show this barcode at ${esc(d.outlet)} for pickup.</p>${barcode(d.no)}${items(d)}<div class="line"><span>Total</span><b>${money(d.total)} · ${esc(d.pay)}</b></div><button class="cta" data-a="finish">Track my orders</button>`}
+const ks=Object.keys(S.cart);
+if(!ks.length)return `<div class="row"><h2>Your order</h2><button class="chip" data-a="close">Close</button></div><p class="mute">Your cart is empty. Open an outlet and add something to eat.</p>`;
+const o=O.find(x=>x.id==S.co),pay=S.f.pay||'UPI';let t=0;
+const lines=ks.map(k=>{const[oi,i]=k.split(':'),q=S.cart[k],p=price(oi,+i);t+=p*q;return `<div class="line"><span>${esc(nm(oi,+i))}<br><span class="mute">${money(p)} each</span></span><div class="step"><button data-a="dec" data-k="${k}" aria-label="Remove one">−</button><span>${q}</span><button data-a="inc" data-k="${k}" aria-label="Add one">+</button></div></div>`}).join('');
+return `<div class="row"><h2>Your order</h2><button class="chip" data-a="close">Close</button></div><p class="mute">${esc(on(o))}</p>${lines}<div class="line"><span>Pickup</span><b>${esc(SLOTS[S.slot][0])}</b></div><label class="mute" for="phone" style="display:block;margin-top:12px">Your phone number</label><input class="lf" id="phone" data-f="phone" type="tel" maxlength="10" autocomplete="tel-national" value="${esc(S.f.phone||'')}"><label class="mute" for="pay">Pay with</label><select id="pay" data-f="pay">${['UPI','Pay at counter'].map(p=>`<option${p==pay?' selected':''}>${p}</option>`).join('')}</select>${pay=='UPI'?upiBox(t):''}<div class="line" style="border:0"><span>Total</span><span class="total">${money(t)}</span></div><button class="cta" data-a="place" data-t="${t}">Place order</button>`}
+function render(){
+const li=!!S.user,f=document.activeElement,fid=f&&f.id&&f.id!='q'?f.id:'',pos=fid?f.selectionStart:null,y=$('drawer').scrollTop,op=!!document.querySelector('#app details[open]');
+$('app').innerHTML=!li?login():S.v=='owner'&&adm()?owner():S.v=='orders'?myOrders():S.v=='home'?home():outlet();
+const shop=li&&!(S.v=='owner'&&adm());$('cb').style.display=shop?'':'none';document.querySelector('header .search').style.display=shop?'':'none';
+$('who').innerHTML=li?`<span class="mute">${esc(S.user.name)}${S.user.admin?' (owner)':''}</span>${S.user.admin?`<button class="chip" data-a="dash" aria-pressed="${S.v=='owner'}">Dashboard</button>`:`<button class="chip" data-a="myorders" aria-pressed="${S.v=='orders'}">My orders</button>`}<button class="chip" data-a="logout">Sign out</button>`:'';
+$('cb').textContent='Cart ('+count()+')';
+$('drawer').innerHTML=drawer();
+$('drawer').classList.toggle('on',S.drawer);$('scrim').classList.toggle('on',S.drawer);
+$('drawer').scrollTop=y;if(op){const d=document.querySelector('#app details');if(d)d.open=true}
+if(fid&&$(fid)){$(fid).focus();try{$(fid).setSelectionRange(pos,pos)}catch(e){}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+if(a=='home'){S.v='home';S.edit=false;scrollTo(0,0)}
+else if(a=='dash'&&adm()){SLOTS=SLOTS.map(s=>[s[0].trim()||'Break',s[1].trim()]);save();S.v='owner';S.edit=false;S.drawer=false;scrollTo(0,0)}
+else if(a=='manage'&&adm()){S.v='outlet';S.o=b.dataset.o;S.edit=true;S.veg=false;S.q=$('q').value='';scrollTo(0,0)}
+else if(a=='open'){S.v='outlet';S.o=b.dataset.o;scrollTo(0,0)}
+else if(a=='slot')S.slot=+b.dataset.i;
+else if(a=='veg')S.veg=!S.veg;
+else if(a=='tag')S.tag=b.dataset.t;
+else if(a=='cart')S.drawer=true;
+else if(a=='close'){S.drawer=false;S.done=null}
+else if(a=='myorders'){S.v='orders';S.drawer=false;scrollTo(0,0);sync()}
+else if(a=='step'||a=='paid'||a=='cancel'){if(!adm())return;const o=ORDERS.find(x=>x.no==b.dataset.n);if(!o)return;
+if(a=='cancel'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to cancel';return}
+b.disabled=true;patchOrder(o,a=='paid'?{paid:true}:{status:a=='cancel'?'Cancelled':FLOW[FLOW.indexOf(o.status)+1]}).then(()=>sync(true)).catch(()=>{b.disabled=false;toast('Not saved. Check your internet.')});return}
+else if(a=='rmqr'&&adm()){UPI.qr='';save()}
+else if(a=='inc'){const o=b.dataset.k.split(':')[0];if(!ok(o,+b.dataset.k.split(':')[1]))return;if(S.co&&S.co!=o&&count()){S.cart={};toast('Cart switched to '+on(O.find(x=>x.id==o)))}S.co=o;S.cart[b.dataset.k]=(S.cart[b.dataset.k]||0)+1}
+else if(a=='dec'){const k=b.dataset.k;S.cart[k]--;if(!S.cart[k])delete S.cart[k]}
+else if(a=='place'){place(b);return}
+else if(a=='edit'&&adm()){if(S.edit){SLOTS=SLOTS.map(s=>[s[0].trim()||'Break',s[1].trim()]);save()}S.edit=!S.edit}
+else if(a=='addslot'){SLOTS.push(['4:00','new break']);save()}
+else if(a=='delslot'){if(SLOTS.length>1){SLOTS.splice(+b.dataset.i,1);S.slot=Math.min(S.slot,SLOTS.length-1);save()}else toast('Keep at least one pickup time')}
+else if(a=='rmph'){delete PH[b.dataset.k];save()}
+else if(a=='adddish'&&adm()){const o=O.find(x=>x.id==S.o),d=['New dish',100,1,'🍽️','Add a short description'];o.m.push(d);(ADD[o.id]=ADD[o.id]||[]).push(d);save()}
+else if(a=='deldish'&&adm()){const k=b.dataset.k;DEL[k]=true;delete S.cart[k];if(!count())S.co=null;save()}
+else if(a=='swap')S.reg=!S.reg;
+else if(a=='reset'){resetOwner(b);return}
+else if(a=='role'){S.role=b.dataset.r;S.reg=false}
+else if(a=='pwv'){document.querySelectorAll('#pw,#pw2').forEach(i=>i.type=b.checked?'text':'password');return}
+else if(a=='signin'||a=='register'){auth(a);return}
+else if(a=='logout')logout()
+else if(a=='finish'){S.done=null;S.drawer=false;S.v='orders';scrollTo(0,0)}
+render()});
+$('q').addEventListener('input',e=>{S.q=e.target.value;if(S.v=='orders')S.v='home';render()});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f)S.f[t.dataset.f]=t.value;if(t.id=='find'){S.find=t.value;$('found').innerHTML=found()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='pay'){S.f.pay=t.value;render()}
+if(t.id=='upiid'&&adm()){UPI.id=t.value.trim();save();toast('UPI ID saved')}
+if(t.dataset.qr&&t.files[0]&&adm()){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),sc=Math.min(1,700/Math.max(im.width,im.height));c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);UPI.qr=c.toDataURL('image/png');save();render();toast('QR code added')};im.onerror=()=>toast('That file is not a usable image');im.src=r.result};r.readAsDataURL(t.files[0])}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.sf===undefined)return;SLOTS[+t.dataset.i][+t.dataset.sf]=t.value;save()});
+document.addEventListener('change',e=>{const f=e.target;if(!f.dataset.ph||!f.files[0])return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),sc=Math.min(1,480/Math.max(im.width,im.height));c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);PH[f.dataset.ph]=c.toDataURL('image/jpeg',.72);save();render();toast('Photo added')};im.onerror=()=>toast('That file is not a usable image');im.src=r.result};r.readAsDataURL(f.files[0])});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(!d.e)return;
+if(d.e=='pr'){const v=parseFloat(t.value);if(v>=0)PR[d.k]=v;else toast('Enter a price of 0 or more')}
+else if(d.e=='vg'){VG[d.k]=t.checked}
+else if(d.e=='on'){ON[d.k]=t.value.trim()||O.find(x=>x.id==d.k).n}
+else if(d.e=='oh'){OH[d.k]=t.value.trim()}
+else if(d.e=='nm'){const[a,b]=d.k.split(':');NM[d.k]=t.value.trim()||find(a,+b)[0]}
+else if(d.e=='ds'){DS[d.k]=t.value.trim()}
+else if(d.e=='av'){AV[d.k]=t.checked;if(!t.checked){delete S.cart[d.k];if(!count())S.co=null}}
+save();render()});
+function login(){const r=S.reg,own=S.role=='owner';return `<section class="hero" style="max-width:420px"><div class="tabs" role="group" aria-label="Account type"><button class="chip" data-a="role" data-r="student" aria-pressed="${!own}">Student</button><button class="chip" data-a="role" data-r="owner" aria-pressed="${own}">Cafeteria owner</button></div><h1>${own?(r?'Set up owner account':'Owner sign in'):(r?'Create your account':'Sign in')}</h1><p>${own?'Manage menus, prices, photos and break times.':(r?'Use your USN and choose a password.':'Sign in with your USN and password to order food.')}</p>${r?`<label class="mute" for="nm0">Full name</label><input class="lf" id="nm0" autocomplete="name" maxlength="40">`:''}<label class="mute" for="usn">${own?'Owner ID':'USN'}</label><input class="lf" id="usn" autocomplete="username" maxlength="${own?30:20}" placeholder="${own?'e.g. your phone number or shop name':'e.g. 1XX23CS001'}"><label class="mute" for="pw">Password</label><input class="lf" id="pw" type="password" autocomplete="${r?'new-password':'current-password'}" maxlength="64">${r?`<label class="mute" for="pw2">Confirm password</label><input class="lf" id="pw2" type="password" autocomplete="new-password" maxlength="64">`:''}<label class="mute"><input type="checkbox" data-a="pwv"> Show password</label><p id="err" class="soldout" role="alert"></p>${LIVE?'':'<p class="mute">Demo mode: accounts and orders stay on this device.</p>'}<button class="cta" data-a="${r?'register':'signin'}">${r?(own?'Set up owner account':'Create account'):'Sign in'}</button><button class="back" data-a="swap">${r?'I already have an account':own?'First time? Set up owner account':'Create an account'}</button>${!LIVE&&own&&hasOwner()?'<div><button class="back" data-a="reset">Forgot ID or password? Reset owner account</button></div>':''}</section>`}
+function hasOwner(){try{return Object.values(JSON.parse(localStorage.getItem('cbacc')||'{}')).some(x=>x.admin)}catch(e){return false}}
+function resetOwner(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete the old owner account';return}
+try{const acc=JSON.parse(localStorage.getItem('cbacc')||'{}');for(const k in acc)if(acc[k].admin)delete acc[k];localStorage.setItem('cbacc',JSON.stringify(acc))}catch(e){toast('Could not reset in this browser');return}
+S.reg=true;render();toast('Old owner account removed. Set up a new one.')}
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.classList&&e.target.classList.contains('lf'))auth(S.reg?'register':'signin')});
+/* ---------- storage: this device (demo) or Firebase (published) ---------- */
+const LIVE=!!(CLOUD.apiKey&&CLOUD.dbURL);
+const BASE=O.map(o=>o.m.slice());
+let UPI={id:'',qr:''},ORDERS=[],shopV=0,SES=null;
+const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const shopData=()=>({s:SLOTS,p:PH,cur:'inr',pr:PR,av:AV,nm:NM,ds:DS,on:ON,oh:OH,vg:VG,del:DEL,add:ADD,upi:UPI});
+function applyShop(d){if(!d)return;if(d.s&&d.s.length)SLOTS=d.s;PH=d.p||{};PR=d.cur=='inr'?d.pr||{}:{};AV=d.av||{};NM=d.nm||{};DS=d.ds||{};ON=d.on||{};OH=d.oh||{};VG=d.vg||{};DEL=d.del||{};ADD=d.add||{};UPI=d.upi||{id:'',qr:''};
+O.forEach((o,i)=>o.m=BASE[i].concat(ADD[o.id]||[]));S.slot=Math.min(S.slot,SLOTS.length-1)}
+let saveT;
+function save(){if(!LIVE){try{localStorage.setItem('cb',JSON.stringify(shopData()))}catch(e){toast('Could not save. Storage is full or blocked.')}return}
+if(!adm())return;clearTimeout(saveT);saveT=setTimeout(async()=>{saveT=0;try{const v=Date.now();shopV=v;await db('shop','PUT',{v,json:JSON.stringify(shopData())})}catch(e){toast('Not saved. Check your internet and try again.')}},700)}
+
+async function post(url,body,form){const r=await fetch(url,{method:'POST',headers:{'Content-Type':form?'application/x-www-form-urlencoded':'application/json'},body:form?new URLSearchParams(body):JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||'ERROR');return j}
+const idt=(m,b)=>post('https://identitytoolkit.googleapis.com/v1/accounts:'+m+'?key='+CLOUD.apiKey,b);
+async function token(){if(!SES)throw new Error('SIGNED_OUT');if(Date.now()>SES.exp){const j=await post('https://securetoken.googleapis.com/v1/token?key='+CLOUD.apiKey,{grant_type:'refresh_token',refresh_token:SES.rt},true);SES.t=j.id_token;SES.rt=j.refresh_token;SES.exp=Date.now()+(j.expires_in-60)*1000;keep()}return SES.t}
+function keep(){try{sessionStorage.setItem('cbs',JSON.stringify({ses:SES,user:S.user}))}catch(e){}}
+async function db(path,method,body){const r=await fetch(CLOUD.dbURL.replace(/\/$/,'')+'/'+path+'.json?auth='+await token(),{method:method||'GET',body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error('DB_'+r.status);return r.json()}
+
+const num=v=>Number(v)||0;
+const clean=(x,uid)=>({no:num(x.no),uid:String(uid??x.uid??''),usn:String(x.usn??''),name:String(x.name??''),phone:String(x.phone??''),outlet:String(x.outlet??''),oid:String(x.oid??''),items:Object.values(x.items||{}).map(i=>({k:String(i.k??''),n:String(i.n??''),q:num(i.q),p:num(i.p)})),total:num(x.total),pay:String(x.pay??''),utr:String(x.utr??''),paid:x.paid===true,slot:String(x.slot??''),status:String(x.status??'Placed'),at:num(x.at)});
+async function fetchOrders(){if(!S.user)return[];let l=[];
+if(!LIVE)l=ls('cbo',[]).map(o=>clean(o)).filter(o=>adm()||o.uid==S.user.usn);
+else if(adm()){const all=await db('orders')||{};for(const u in all)for(const k in all[u])l.push(clean(all[u][k],u))}
+else l=Object.values(await db('orders/'+S.user.uid)||{}).map(o=>clean(o,S.user.uid));
+return l.sort((a,b)=>b.no-a.no)}
+async function createOrder(o){if(!LIVE){const l=ls('cbo',[]);o.no=l.reduce((m,x)=>Math.max(m,x.no),1000)+1;o.uid=S.user.usn;l.push(o);localStorage.setItem('cbo',JSON.stringify(l));return o}
+for(let i=0;i<6;i++){const n=(await db('counter')||1000)+1;try{await db('counter','PUT',n)}catch(e){continue}o.no=n;o.uid=S.user.uid;await db('orders/'+o.uid+'/'+n,'PUT',o);return o}throw new Error('BUSY')}
+async function patchOrder(o,p){if(!LIVE){const l=ls('cbo',[]),x=l.find(x=>x.no==o.no);if(x)Object.assign(x,p);localStorage.setItem('cbo',JSON.stringify(l))}else await db('orders/'+o.uid+'/'+o.no,'PATCH',p)}
+
+let sig='';
+async function sync(quiet){if(!S.user)return;const me=S.user;
+try{let changed=false;
+if(LIVE&&!saveT&&(!adm()||!shopV)){const v=await db('shop/v');if(v&&v!==shopV){applyShop(JSON.parse(await db('shop/json')));shopV=v;changed=true}}
+const l=await fetchOrders();if(S.user!==me)return;const s=JSON.stringify(l);
+if(s!==sig){if(sig&&!quiet){const old=new Map(ORDERS.map(o=>[o.no,o.status]));
+if(adm()){const n=l.filter(o=>!old.has(o.no));if(n.length)toast('New order #'+n[0].no+' from '+n[0].name)}
+else{const c=l.find(o=>old.has(o.no)&&old.get(o.no)!=o.status);if(c)toast('Order #'+c.no+': '+c.status)}}
+sig=s;ORDERS=l;changed=true}
+const a=document.activeElement;if(changed&&!(adm()&&(S.edit||a&&a.dataset.sf!==undefined)))render()}catch(e){if(!quiet)console.warn(e)}}
+setInterval(sync,4000);
+addEventListener('storage',()=>{if(LIVE)return;applyShop(ls('cb',null));sync();if(S.user)render()});
+
+/* ---------- barcode (Code 39) ---------- */
+const C39={0:'nnnwwnwnn',1:'wnnwnnnnw',2:'nnwwnnnnw',3:'wnwwnnnnn',4:'nnnwwnnnw',5:'wnnwwnnnn',6:'nnwwwnnnn',7:'nnnwnnwnw',8:'wnnwnnwnn',9:'nnwwnnwnn',C:'wnwnnwnnn',B:'nnwnnwnnw','*':'nwnnwnwnn'};
+function barcode(no){let x=20,r='';for(const ch of '*CB'+no+'*'){[...C39[ch]].forEach((w,i)=>{const d=w=='w'?5:2;if(i%2==0)r+=`<rect x="${x}" y="8" width="${d}" height="60"/>`;x+=d});x+=2}
+return `<svg class="bc" viewBox="0 0 ${x+18} 90" role="img" aria-label="Barcode for order ${no}"><rect width="100%" height="100%" fill="#fff"/><g fill="#000">${r}<text x="${(x+18)/2}" y="84" text-anchor="middle" font-family="monospace" font-size="14">CB${no}</text></g></svg>`}
+
+/* ---------- orders: student and owner ---------- */
+const FLOW=['Placed','Confirmed','Preparing','Ready','Collected'];
+const SAY={Placed:'Waiting for the cafeteria to confirm',Confirmed:'Your order is confirmed',Preparing:'Your food is being prepared',Ready:'Ready! Collect it at the counter',Collected:'Collected. Enjoy your meal',Cancelled:'The cafeteria cancelled this order'};
+const items=o=>o.items.map(i=>`<div class="line"><span>${esc(i.n)} × ${i.q}</span><span>${money(i.p*i.q)}</span></div>`).join('');
+function track(o){const at=FLOW.indexOf(o.status);return `<p class="say ${o.status=='Cancelled'?'soldout':''}" role="status">${esc(SAY[o.status]||o.status)}</p>${at<0?'':`<ol class="track">${FLOW.map((f,i)=>`<li class="${i<=at?'done':''}">${f}</li>`).join('')}</ol>`}`}
+function myCard(o){return `<article class="order"><div class="row"><h3>Order #${o.no}</h3><b>${money(o.total)}</b></div><div class="mute">${esc(o.outlet)} · Pickup ${esc(o.slot)}</div>${track(o)}${items(o)}<div class="mute">${esc(o.pay)} · ${o.paid?'Payment received':'Payment not yet verified'}</div>${o.status=='Cancelled'||o.status=='Collected'?'':barcode(o.no)}</article>`}
+function myOrders(){return `<button class="back" data-a="home">‹ All outlets</button><h2>My orders</h2>${ORDERS.length?ORDERS.map(myCard).join(''):'<p class="mute">No orders yet.</p>'}`}
+const menuPrice=i=>{const[o,n]=i.k.split(':'),x=O.find(x=>x.id==o);return x&&x.m[n]?price(o,+n):null};
+function ownCard(o){const next={Placed:'Confirm order',Confirmed:'Start preparing',Preparing:'Mark ready',Ready:'Mark collected'}[o.status],odd=o.items.some(i=>menuPrice(i)!==i.p)||o.items.reduce((t,i)=>t+i.p*i.q,0)!==o.total;
+return `<article class="order${o.status=='Placed'?' new':''}"><div class="row"><h3>Order #${o.no}</h3><span class="rate">${esc(o.status)}</span></div>
+<div><b>${esc(o.name)}</b> · ${esc(o.usn)}${/^\d{10}$/.test(o.phone)?` · <a href="tel:${o.phone}">${o.phone}</a>`:''}</div>
+<div class="mute">${esc(o.outlet)} · Pickup ${esc(o.slot)} · Ordered ${new Date(o.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</div>${items(o)}
+<div class="row"><b>Total ${money(o.total)}</b><span>${esc(o.pay)} · ${o.paid?'Paid':'<span class="soldout">Not verified</span>'}</span></div>${o.utr?`<div class="mute">UPI reference: ${esc(o.utr)}. Check it in your UPI app.</div>`:''}${odd?'<div class="soldout">Check the total: it differs from the current menu.</div>':''}
+<div class="erow">${next?`<button class="add" data-a="step" data-n="${o.no}">${next}</button>`:''}${!o.paid&&o.status!='Cancelled'?`<button class="chip" data-a="paid" data-n="${o.no}">Mark paid</button>`:''}${next?`<button class="chip" data-a="cancel" data-n="${o.no}">Cancel order</button>`:''}</div>${barcode(o.no)}</article>`}
+function found(){const n=num(S.find.replace(/\D/g,''));if(!S.find)return'';const o=ORDERS.find(x=>x.no==n);return o?ownCard(o):'<p class="mute">No order with that number.</p>'}
+function owner(){const today=new Date().toDateString(),live=ORDERS.filter(o=>o.status!='Cancelled'),active=ORDERS.filter(o=>FLOW.indexOf(o.status)>=0&&o.status!='Collected'),past=ORDERS.filter(o=>!active.includes(o));
+const stat=(n,l)=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+return `<section class="hero"><h1>Owner dashboard</h1><button class="chip" data-a="home">View student page</button></section>
+<div class="stats">${stat(ORDERS.length,'Total orders')}${stat(live.filter(o=>new Date(o.at).toDateString()==today).length,'Orders today')}${stat(ORDERS.filter(o=>o.status=='Placed').length,'New')}${stat(ORDERS.filter(o=>o.status=='Collected').length,'Completed')}${stat(money(live.filter(o=>o.paid).reduce((t,o)=>t+o.total,0)),'Money received')}</div>
+<h2 class="sh">Find an order</h2><input class="lf" id="find" inputmode="numeric" placeholder="Type or scan the order number, e.g. 1001" value="${esc(S.find)}" aria-label="Order number"><div id="found">${found()}</div>
+<h2 class="sh">Active orders (${active.length})</h2>${active.length?active.map(ownCard).join(''):'<p class="mute">No active orders. New ones appear here by themselves.</p>'}
+${past.length?`<details><summary class="sh">Past orders (${past.length})</summary>${past.map(ownCard).join('')}</details>`:''}
+<h2 class="sh">UPI payment scanner</h2><div class="order">${UPI.qr?`<img class="qr" src="${esc(UPI.qr)}" alt="Your UPI QR code">`:'<p class="mute">Upload the QR code from your UPI app so students can scan and pay.</p>'}<label class="add" style="display:inline-block;position:relative">${UPI.qr?'Change QR image':'Upload QR image'}<input class="vh" type="file" accept="image/*" data-qr="1"></label>${UPI.qr?' <button class="chip" data-a="rmqr">Remove</button>':''}<label class="mute" for="upiid" style="display:block;margin-top:10px">UPI ID</label><input class="lf" id="upiid" value="${esc(UPI.id)}" placeholder="name@bank" maxlength="60"></div>
+<h2 class="sh">Outlets and menus</h2><div class="grid">${O.map(o=>{const ids=o.m.map((d,i)=>i).filter(i=>!DEL[o.id+':'+i]),out=ids.filter(i=>!ok(o.id,i)).length;return `<div class="card">${tile(o)}<div class="cb"><h3>${esc(on(o))}</h3><div class="mute">${ids.length} dishes · ${out} sold out · Open until ${esc(oh(o))}</div><button class="add" style="margin-top:10px" data-a="manage" data-o="${o.id}">Edit menu</button></div></div>`}).join('')}</div>
+<h2 class="sh">Pickup times</h2>${slotEditor()}<div style="height:50px"></div>`}
+function upiBox(t){if(!UPI.qr&&!UPI.id)return '<p class="soldout">The cafeteria has not added UPI yet. Choose another way to pay.</p>';
+return `<div class="upi">${UPI.qr?`<img class="qr" src="${esc(UPI.qr)}" alt="UPI QR code of the cafeteria">`:''}<p><b>Pay ${money(t)}</b>${UPI.id?` to ${esc(UPI.id)}`:''}</p>${/^[\w.\-]+@[\w.\-]+$/.test(UPI.id)?`<a class="add" href="upi://pay?pa=${encodeURIComponent(UPI.id)}&pn=CampusBite&am=${t.toFixed(2)}&cu=INR">Open UPI app</a>`:''}<label class="mute" for="utr" style="display:block;margin-top:10px">After paying, enter the 12-digit UPI reference (UTR)</label><input class="lf" id="utr" data-f="utr" inputmode="numeric" maxlength="12" value="${esc(S.f.utr||'')}"></div>`}
+async function place(b){const o=O.find(x=>x.id==S.co),pay=$('pay').value,phone=(S.f.phone||'').trim(),utr=(S.f.utr||'').trim(),t=+b.dataset.t;
+if(!/^\d{10}$/.test(phone))return toast('Enter your 10-digit phone number');
+if(pay=='UPI'){if(!UPI.qr&&!UPI.id)return toast('UPI is not set up yet. Choose another way to pay.');if(!/^\d{12}$/.test(utr))return toast('Enter the 12-digit UPI reference after paying')}
+b.disabled=true;
+const list=Object.keys(S.cart).map(k=>{const[oi,i]=k.split(':');return{k,n:nm(oi,+i),q:S.cart[k],p:price(oi,+i)}});
+try{const r=await createOrder({usn:S.user.usn,name:S.user.name,phone,outlet:on(o),oid:o.id,items:list,total:t,pay,utr:pay=='UPI'?utr:'',paid:false,slot:SLOTS[S.slot][0],status:'Placed',at:Date.now()});S.cart={};S.f.utr='';S.done=r.no;await sync(true);render()}
+catch(e){b.disabled=false;toast('Order not placed. Check your internet and try again.')}}
+
+/* ---------- accounts ---------- */
+async function hash(p,s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+':'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function enter(u){S.user=u;S.v=u.admin?'owner':'home';S.cart={};S.done=null;S.f={};S.find='';sig='';ORDERS=[];shopV=0;render();sync(true)}
+async function auth(a){const g=id=>($(id)||{}).value||'',usn=g('usn').trim().toUpperCase(),pw=g('pw'),err=m=>{const e=$('err');if(e)e.textContent=m};
+const own=S.role=='owner',reg=a=='register';if(own?!/^[A-Z0-9._@-]{4,30}$/.test(usn):!/^[A-Z0-9]{6,20}$/.test(usn))return err(own?'Enter an owner ID of 4 to 30 characters (letters, numbers, . _ @ -).':'Enter a valid USN: 6 to 20 letters or numbers.');
+if(pw.length<6)return err('Password must be at least 6 characters.');
+const name=g('nm0').trim();if(reg&&!name)return err('Enter your name.');if(reg&&pw!==g('pw2'))return err('Passwords do not match.');
+if(LIVE){const email=(own?'o.':'s.')+usn.toLowerCase().replace(/[^a-z0-9._-]/g,'_')+'@campusbite.app';
+try{let j=await idt(reg?'signUp':'signInWithPassword',{email,password:pw,returnSecureToken:true});
+if(reg)await idt('update',{idToken:j.idToken,displayName:name});
+SES={t:j.idToken,rt:j.refreshToken,exp:Date.now()+(j.expiresIn-60)*1000};
+if(own&&await db('owners/'+j.localId)!==true){SES=null;return err('Account is ready but not activated. In Firebase, add owners/'+j.localId+' with the value true, then sign in.')}
+S.user={uid:j.localId,usn,name:reg?name:j.displayName||usn,admin:own};keep();enter(S.user)}
+catch(e){const m=e.message;err(m.startsWith('EMAIL_EXISTS')?'That ID already has an account. Sign in instead.':/INVALID|NOT_FOUND/.test(m)?'ID or password is incorrect.':m.startsWith('OPERATION_NOT_ALLOWED')?'Turn on Email/Password sign-in in Firebase.':'Could not connect. Check your internet and the Firebase settings.')}return}
+let acc=ls('cbacc',{});
+try{if(reg){if(acc[usn])return err('That ID already has an account. Sign in instead.');if(own&&hasOwner())return err('An owner account already exists on this device. Sign in, or use Reset owner account below.');
+const salt=crypto.randomUUID();acc[usn]={name,salt,h:await hash(pw,salt),admin:own};localStorage.setItem('cbacc',JSON.stringify(acc))}
+else{if(own&&!hasOwner())return err('No owner account yet on this device. Tap “First time? Set up owner account” below.');const u=acc[usn];if(!u||!!u.admin!==own||u.h!==await hash(pw,u.salt))return err('ID or password is incorrect. Check that you chose the right account type.')}}catch(e){return err('Sign-in is not available in this browser.')}
+const u=acc[usn];try{sessionStorage.setItem('cbu',usn)}catch(e){}enter({usn,name:u.name,admin:!!u.admin})}
+function logout(){S.user=null;S.edit=false;S.drawer=false;S.v='home';S.cart={};S.done=null;SES=null;ORDERS=[];sig='';try{sessionStorage.removeItem('cbu');sessionStorage.removeItem('cbs')}catch(e){}}
+function restore(){try{if(LIVE){const s=JSON.parse(sessionStorage.getItem('cbs'));if(s&&s.user){SES=s.ses;enter(s.user)}}else{const u=sessionStorage.getItem('cbu'),a=ls('cbacc',{});if(u&&a[u])enter({usn:u,name:a[u].name,admin:!!a[u].admin})}}catch(e){}}
+if(!LIVE)applyShop(ls('cb',null));
+render();restore();
+</script>
+</body>
+</html>
