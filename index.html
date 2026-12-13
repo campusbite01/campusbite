@@ -299,11 +299,6 @@ return `<article class="order${o.status=='Placed'?' new':''}"><div class="row"><
 ${o.refund?`<div class="order"><h3>Refund request</h3><p><b>Amount:</b> ${money(o.total)}</p><p><b>Student UPI ID:</b> ${esc(o.refund.upi)}</p><p><b>Status:</b> ${esc(o.refund.status)}</p>${o.refund.status=='Requested'?`<button class="cta" data-a="refunded" data-n="${o.no}">Mark as Refunded</button>`:'<p class="say">Refund completed</p>'}</div>`:''}
 <div class="erow">${next?`<button class="add" data-a="step" data-n="${o.no}">${next}</button>`:''}${!o.paid&&o.status!='Cancelled'?`<button class="chip" data-a="paid" data-n="${o.no}">Mark paid</button>`:''}${next?`<button class="chip" data-a="cancel" data-n="${o.no}">Cancel order</button>`:''}</div>${barcode(o.no)}</article>`}
 
-return `<article class="order${o.status=='Placed'?' new':''}"><div class="row"><h3>Order #${o.no}</h3><span class="rate">${esc(o.status)}</span></div>
-<div><b>${esc(o.name)}</b> · ${esc(o.usn)}${/^\d{10}$/.test(o.phone)?` · <a href="tel:${o.phone}">${o.phone}</a>`:''}</div>
-<div class="mute">${esc(o.outlet)} · Pickup ${esc(o.slot)} · Ordered ${new Date(o.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</div>${items(o)}
-<div class="row"><b>Total ${money(o.total)}</b><span>${esc(o.pay)} · ${o.paid?'Paid':'<span class="soldout">Not verified</span>'}</span></div>${o.utr?`<div class="mute">UPI reference: ${esc(o.utr)}. Check it in your UPI app.</div>`:''}${odd?'<div class="soldout">Check the total: it differs from the current menu.</div>':''}
-<div class="erow">${next?`<button class="add" data-a="step" data-n="${o.no}">${next}</button>`:''}${!o.paid&&o.status!='Cancelled'?`<button class="chip" data-a="paid" data-n="${o.no}">Mark paid</button>`:''}${next?`<button class="chip" data-a="cancel" data-n="${o.no}">Cancel order</button>`:''}</div>${barcode(o.no)}</article>`}
 function found(){const n=num(S.find.replace(/\D/g,''));if(!S.find)return'';const o=ORDERS.find(x=>x.no==n);return o?ownCard(o):'<p class="mute">No order with that number.</p>'}
 function owner(){const today=new Date().toDateString(),live=ORDERS.filter(o=>o.status!='Cancelled'),active=ORDERS.filter(o=>FLOW.indexOf(o.status)>=0&&o.status!='Collected'),past=ORDERS.filter(o=>!active.includes(o));
 const stat=(n,l)=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`;
