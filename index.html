@@ -167,6 +167,29 @@ else if(a=='tag')S.tag=b.dataset.t;
 else if(a=='cart')S.drawer=true;
 else if(a=='close'){S.drawer=false;S.done=null}
 else if(a=='myorders'){S.v='orders';S.drawer=false;scrollTo(0,0);sync()}
+  
+else if(a=='refund'||a=='refunded'){
+const o=ORDERS.find(x=>x.no==b.dataset.n);
+if(!o)return;
+if(a=='refund'){
+if(adm()||!o.paid||o.status!='Cancelled'||o.refund)return;
+const upi=$('refundupi'+o.no)?.value.trim()||'';
+if(!/^[\w.\-]+@[\w.\-]+$/.test(upi))return toast('Enter a valid UPI ID');
+b.disabled=true;
+patchOrder(o,{refund:{status:'Requested',upi,at:Date.now()}})
+.then(()=>sync(true))
+.catch(()=>{b.disabled=false;toast('Refund request not saved')});
+return;
+}
+if(!adm()||!o.refund||o.refund.status!='Requested')return;
+if(!confirm('Have you actually sent '+money(o.total)+' to '+o.refund.upi+'?'))return;
+b.disabled=true;
+patchOrder(o,{refund:{...o.refund,status:'Refunded',at:Date.now()}})
+.then(()=>sync(true))
+.catch(()=>{b.disabled=false;toast('Refund status not saved')});
+return;
+}
+
 else if(a=='step'||a=='paid'||a=='cancel'){if(!adm())return;const o=ORDERS.find(x=>x.no==b.dataset.n);if(!o)return;
 if(a=='cancel'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to cancel';return}
 b.disabled=true;patchOrder(o,a=='paid'?{paid:true}:{status:a=='cancel'?'Cancelled':FLOW[FLOW.indexOf(o.status)+1]}).then(()=>sync(true)).catch(()=>{b.disabled=false;toast('Not saved. Check your internet.')});return}
@@ -229,7 +252,9 @@ function keep(){try{sessionStorage.setItem('cbs',JSON.stringify({ses:SES,user:S.
 async function db(path,method,body){const r=await fetch(CLOUD.dbURL.replace(/\/$/,'')+'/'+path+'.json?auth='+await token(),{method:method||'GET',body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error('DB_'+r.status);return r.json()}
 
 const num=v=>Number(v)||0;
-const clean=(x,uid)=>({no:num(x.no),uid:String(uid??x.uid??''),usn:String(x.usn??''),name:String(x.name??''),phone:String(x.phone??''),outlet:String(x.outlet??''),oid:String(x.oid??''),items:Object.values(x.items||{}).map(i=>({k:String(i.k??''),n:String(i.n??''),q:num(i.q),p:num(i.p)})),total:num(x.total),pay:String(x.pay??''),utr:String(x.utr??''),paid:x.paid===true,slot:String(x.slot??''),status:String(x.status??'Placed'),at:num(x.at)});
+
+const clean=(x,uid)=>({no:num(x.no),uid:String(uid??x.uid??''),usn:String(x.usn??''),name:String(x.name??''),phone:String(x.phone??''),outlet:String(x.outlet??''),oid:String(x.oid??''),items:Object.values(x.items||{}).map(i=>({k:String(i.k??''),n:String(i.n??''),q:num(i.q),p:num(i.p)})),total:num(x.total),pay:String(x.pay??''),utr:String(x.utr??''),paid:x.paid===true,refund:x.refund?{status:String(x.refund.status??'Requested'),upi:String(x.refund.upi??''),at:num(x.refund.at)}:null,slot:String(x.slot??''),status:String(x.status??'Placed'),at:num(x.at)});
+
 async function fetchOrders(){if(!S.user)return[];let l=[];
 if(!LIVE)l=ls('cbo',[]).map(o=>clean(o)).filter(o=>adm()||o.uid==S.user.usn);
 else if(adm()){const all=await db('orders')||{};for(const u in all)for(const k in all[u])l.push(clean(all[u][k],u))}
@@ -265,7 +290,15 @@ function track(o){const at=FLOW.indexOf(o.status);return `<p class="say ${o.stat
 function myCard(o){const canRefund=o.paid&&o.status=='Cancelled';return `<article class="order"><div class="row"><h3>Order #${o.no}</h3><b>${money(o.total)}</b></div><div class="mute">${esc(o.outlet)} · Pickup ${esc(o.slot)}</div>${track(o)}${items(o)}<div class="mute">${esc(o.pay)} · ${o.paid?'Payment received':'Payment not yet verified'}</div>${canRefund&&!o.refund?`<div class="order"><label class="mute">Your UPI ID for refund</label><input class="lf" id="refundupi${o.no}" placeholder="yourname@bank" maxlength="60"><button class="add" data-a="refund" data-n="${o.no}">Request refund</button></div>`:''}${o.refund?`<p class="say">Refund status: ${esc(o.refund.status)}</p>`:''}${o.status=='Cancelled'||o.status=='Collected'?'':barcode(o.no)}</article>`}
 function myOrders(){return `<button class="back" data-a="home">‹ All outlets</button><h2>My orders</h2>${ORDERS.length?ORDERS.map(myCard).join(''):'<p class="mute">No orders yet.</p>'}`}
 const menuPrice=i=>{const[o,n]=i.k.split(':'),x=O.find(x=>x.id==o);return x&&x.m[n]?price(o,+n):null};
+
 function ownCard(o){const next={Placed:'Confirm order',Confirmed:'Start preparing',Preparing:'Mark ready',Ready:'Mark collected'}[o.status],odd=o.items.some(i=>menuPrice(i)!==i.p)||o.items.reduce((t,i)=>t+i.p*i.q,0)!==o.total;
+return `<article class="order${o.status=='Placed'?' new':''}"><div class="row"><h3>Order #${o.no}</h3><span class="rate">${esc(o.status)}</span></div>
+<div><b>${esc(o.name)}</b> · ${esc(o.usn)}${/^\d{10}$/.test(o.phone)?` · <a href="tel:${o.phone}">${o.phone}</a>`:''}</div>
+<div class="mute">${esc(o.outlet)} · Pickup ${esc(o.slot)} · Ordered ${new Date(o.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</div>${items(o)}
+<div class="row"><b>Total ${money(o.total)}</b><span>${esc(o.pay)} · ${o.paid?'Paid':'<span class="soldout">Not verified</span>'}</span></div>${o.utr?`<div class="mute">UPI reference: ${esc(o.utr)}. Check it in your UPI app.</div>`:''}${odd?'<div class="soldout">Check the total: it differs from the current menu.</div>':''}
+${o.refund?`<div class="order"><h3>Refund request</h3><p><b>Amount:</b> ${money(o.total)}</p><p><b>Student UPI ID:</b> ${esc(o.refund.upi)}</p><p><b>Status:</b> ${esc(o.refund.status)}</p>${o.refund.status=='Requested'?`<button class="cta" data-a="refunded" data-n="${o.no}">Mark as Refunded</button>`:'<p class="say">Refund completed</p>'}</div>`:''}
+<div class="erow">${next?`<button class="add" data-a="step" data-n="${o.no}">${next}</button>`:''}${!o.paid&&o.status!='Cancelled'?`<button class="chip" data-a="paid" data-n="${o.no}">Mark paid</button>`:''}${next?`<button class="chip" data-a="cancel" data-n="${o.no}">Cancel order</button>`:''}</div>${barcode(o.no)}</article>`}
+
 return `<article class="order${o.status=='Placed'?' new':''}"><div class="row"><h3>Order #${o.no}</h3><span class="rate">${esc(o.status)}</span></div>
 <div><b>${esc(o.name)}</b> · ${esc(o.usn)}${/^\d{10}$/.test(o.phone)?` · <a href="tel:${o.phone}">${o.phone}</a>`:''}</div>
 <div class="mute">${esc(o.outlet)} · Pickup ${esc(o.slot)} · Ordered ${new Date(o.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</div>${items(o)}
