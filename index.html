@@ -262,7 +262,18 @@ else l=Object.values(await db('orders/'+S.user.uid)||{}).map(o=>clean(o,S.user.u
 return l.sort((a,b)=>b.no-a.no)}
 async function createOrder(o){if(!LIVE){const l=ls('cbo',[]);o.no=l.reduce((m,x)=>Math.max(m,x.no),1000)+1;o.uid=S.user.usn;l.push(o);localStorage.setItem('cbo',JSON.stringify(l));return o}
 for(let i=0;i<6;i++){const n=(await db('counter')||1000)+1;try{await db('counter','PUT',n)}catch(e){continue}o.no=n;o.uid=S.user.uid;await db('orders/'+o.uid+'/'+n,'PUT',o);return o}throw new Error('BUSY')}
-async function patchOrder(o,p){if(!LIVE){const l=ls('cbo',[]),x=l.find(x=>x.no==o.no);if(x)Object.assign(x,p);localStorage.setItem('cbo',JSON.stringify(l))}else await db('orders/'+o.uid+'/'+o.no,'PATCH',p)}
+
+async function patchOrder(o,p){
+  if(!LIVE){
+    const l=ls('cbo',[]);
+    const x=l.find(x=>x.no==o.no);
+    if(x)Object.assign(x,p);
+    localStorage.setItem('cbo',JSON.stringify(l));
+  }else{
+    await db('orders/'+o.uid+'/'+o.no,'PATCH',p);
+  }
+}
+
 
 let sig='';
 async function sync(quiet){if(!S.user)return;const me=S.user;
