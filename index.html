@@ -236,7 +236,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.classList&&e
 /* ---------- storage: this device (demo) or Firebase (published) ---------- */
 const LIVE=!!(CLOUD.apiKey&&CLOUD.dbURL);
 const BASE=O.map(o=>o.m.slice());
-let UPI={id:'',qr:''},ORDERS=[],shopV=0,SES=null;
+let UPI={id:'9187192077@ybl',qr:''},ORDERS=[],shopV=0,SES=null;
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const shopData=()=>({s:SLOTS,p:PH,cur:'inr',pr:PR,av:AV,nm:NM,ds:DS,on:ON,oh:OH,vg:VG,del:DEL,add:ADD,upi:UPI});
 function applyShop(d){if(!d)return;if(d.s&&d.s.length)SLOTS=d.s;PH=d.p||{};PR=d.cur=='inr'?d.pr||{}:{};AV=d.av||{};NM=d.nm||{};DS=d.ds||{};ON=d.on||{};OH=d.oh||{};VG=d.vg||{};DEL=d.del||{};ADD=d.add||{};UPI=d.upi||{id:'',qr:''};
@@ -307,14 +307,35 @@ return `<section class="hero"><h1>Owner dashboard</h1><button class="chip" data-
 <h2 class="sh">Find an order</h2><input class="lf" id="find" inputmode="numeric" placeholder="Type or scan the order number, e.g. 1001" value="${esc(S.find)}" aria-label="Order number"><div id="found">${found()}</div>
 <h2 class="sh">Active orders (${active.length})</h2>${active.length?active.map(ownCard).join(''):'<p class="mute">No active orders. New ones appear here by themselves.</p>'}
 ${past.length?`<details><summary class="sh">Past orders (${past.length})</summary>${past.map(ownCard).join('')}</details>`:''}
-<h2 class="sh">UPI payment scanner</h2><div class="order">${UPI.qr?`<img class="qr" src="${esc(UPI.qr)}" alt="Your UPI QR code">`:'<p class="mute">Upload the QR code from your UPI app so students can scan and pay.</p>'}<label class="add" style="display:inline-block;position:relative">${UPI.qr?'Change QR image':'Upload QR image'}<input class="vh" type="file" accept="image/*" data-qr="1"></label>${UPI.qr?' <button class="chip" data-a="rmqr">Remove</button>':''}<label class="mute" for="upiid" style="display:block;margin-top:10px">UPI ID</label><input class="lf" id="upiid" value="${esc(UPI.id)}" placeholder="name@bank" maxlength="60"></div>
-<h2 class="sh">Outlets and menus</h2><div class="grid">${O.map(o=>{const ids=o.m.map((d,i)=>i).filter(i=>!DEL[o.id+':'+i]),out=ids.filter(i=>!ok(o.id,i)).length;return `<div class="card">${tile(o)}<div class="cb"><h3>${esc(on(o))}</h3><div class="mute">${ids.length} dishes · ${out} sold out · Open until ${esc(oh(o))}</div><button class="add" style="margin-top:10px" data-a="manage" data-o="${o.id}">Edit menu</button></div></div>`}).join('')}</div>
+<h2 class="sh">UPI payment settings</h2>
+<div class="order">
+<p class="mute">All student payments will go to this UPI ID.</p>
+<label class="mute" for="upiid">Cafeteria UPI ID</label>
+<input class="lf" id="upiid" value="${esc(UPI.id)}" placeholder="name@bank" maxlength="60">
+</div>
+<h2 class="sh">Outlets and menus</h2>
 <h2 class="sh">Pickup times</h2>${slotEditor()}<div style="height:50px"></div>`}
-function upiBox(t){if(!UPI.qr&&!UPI.id)return '<p class="soldout">The cafeteria has not added UPI yet. Choose another way to pay.</p>';
-return `<div class="upi">${UPI.qr?`<img class="qr" src="${esc(UPI.qr)}" alt="UPI QR code of the cafeteria">`:''}<p><b>Pay ${money(t)}</b>${UPI.id?` to ${esc(UPI.id)}`:''}</p>${/^[\w.\-]+@[\w.\-]+$/.test(UPI.id)?`<a class="add" href="upi://pay?pa=${encodeURIComponent(UPI.id)}&pn=CampusBite&am=${t.toFixed(2)}&cu=INR">Open UPI app</a>`:''}<label class="mute" for="utr" style="display:block;margin-top:10px">After paying, enter the 12-digit UPI reference (UTR)</label><input class="lf" id="utr" data-f="utr" inputmode="numeric" maxlength="12" value="${esc(S.f.utr||'')}"></div>`}
+function upiBox(t){
+if(!/^[\w.\-]+@[\w.\-]+$/.test(UPI.id))
+return '<p class="soldout">The cafeteria owner has not entered a valid UPI ID yet.</p>';
+
+const link='upi://pay?pa='+encodeURIComponent(UPI.id)
++'&pn='+encodeURIComponent('CampusBite')
++'&am='+encodeURIComponent(t.toFixed(2))
++'&cu=INR'
++'&tn='+encodeURIComponent('CampusBite Order');
+
+return `<div class="upi">
+<p><b>Pay ${money(t)}</b> to ${esc(UPI.id)}</p>
+<a class="add" href="${link}">Open GPay / PhonePe / Paytm</a>
+<p class="mute">Complete payment in your UPI app. Return here and enter your 12-digit UPI reference (UTR).</p>
+<label class="mute" for="utr" style="display:block;margin-top:10px">UPI reference (UTR)</label>
+<input class="lf" id="utr" data-f="utr" inputmode="numeric" maxlength="12" value="${esc(S.f.utr||'')}">
+</div>`;
+}
 async function place(b){const o=O.find(x=>x.id==S.co),pay=$('pay').value,phone=(S.f.phone||'').trim(),utr=(S.f.utr||'').trim(),t=+b.dataset.t;
 if(!/^\d{10}$/.test(phone))return toast('Enter your 10-digit phone number');
-if(pay=='UPI'){if(!UPI.qr&&!UPI.id)return toast('UPI is not set up yet. Choose another way to pay.');if(!/^\d{12}$/.test(utr))return toast('Enter the 12-digit UPI reference after paying')}
+if(pay=='UPI'){if(!/^[\w.\-]+@[\w.\-]+$/.test(UPI.id))return toast('Cafeteria UPI ID is not set up correctly');if(!/^\d{12}$/.test(utr))return toast('Enter the 12-digit UPI reference after paying')}
 b.disabled=true;
 const list=Object.keys(S.cart).map(k=>{const[oi,i]=k.split(':');return{k,n:nm(oi,+i),q:S.cart[k],p:price(oi,+i)}});
 try{const r=await createOrder({usn:S.user.usn,name:S.user.name,phone,outlet:on(o),oid:o.id,items:list,total:t,pay,utr:pay=='UPI'?utr:'',paid:false,slot:SLOTS[S.slot][0],status:'Placed',at:Date.now()});S.cart={};S.f.utr='';S.done=r.no;await sync(true);render()}
